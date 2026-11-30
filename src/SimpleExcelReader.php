@@ -272,6 +272,10 @@ class SimpleExcelReader
 
     public function getRows(): LazyCollection
     {
+        if ($this->processHeader) {
+            $this->getHeaders();
+        }
+
         $sheet = $this->getSheet();
 
         $this->rowIterator = $sheet->getRowIterator();
@@ -279,8 +283,9 @@ class SimpleExcelReader
         $this->rowIterator->rewind();
 
         if ($this->processHeader) {
-            $this->getHeaders();
-            $this->rowIterator->next();
+            for ($row = 0; $row <= $this->headerOnRow; $row++) {
+                $this->rowIterator->next();
+            }
         }
 
         return LazyCollection::make(function () {
@@ -302,8 +307,9 @@ class SimpleExcelReader
             $this->rowIterator->rewind();
 
             if ($this->processHeader) {
-                $this->getHeaders();
-                $this->rowIterator->next();
+                for ($row = 0; $row <= $this->headerOnRow; $row++) {
+                    $this->rowIterator->next();
+                }
             }
         });
     }
