@@ -2,6 +2,15 @@
 
 All notable changes to `simple-excel` will be documented in this file
 
+## 3.11.1 - 2026-11-30
+
+### Fixed
+
+- Make `preserveEmptyRows()` work for CSV files as well as XLSX files. Thanks to @Karl456 in #198.
+- Empty CSV rows are still skipped by default. Call `preserveEmptyRows()` to keep them. XLSX and ODS behavior is unchanged.
+
+**Full changelog:** https://github.com/spatie/simple-excel/compare/3.11.0...3.11.1
+
 ## 3.11.0 - 2026-10-19
 
 ### What is new
