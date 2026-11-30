@@ -2,6 +2,16 @@
 
 All notable changes to `simple-excel` will be documented in this file
 
+## 3.11.2 - 2026-11-30
+
+### Fixed
+
+- Fix ODS reads throwing an exception when iteration finishes, including count-then-read usage. #199
+- Skip all preamble rows and the header row when using `headerOnRow()`, including cached headers and repeated reads. #200
+- Add regression coverage for ODS files with a header offset being counted and read repeatedly.
+
+**Full changelog:** https://github.com/spatie/simple-excel/compare/3.11.1...3.11.2
+
 ## 3.11.1 - 2026-11-30
 
 ### Fixed
