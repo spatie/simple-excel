@@ -18,8 +18,8 @@ it('can `getHeaders` with an empty file', function () {
     expect($headers)->toBeNull();
 });
 
-it('can work with an file that has headers', function () {
-    $rows = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
+it('can work with an file that has headers', function (string $extension) {
+    $rows = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"))
         ->getRows()
         ->toArray();
 
@@ -35,7 +35,7 @@ it('can work with an file that has headers', function () {
             'last_name' => 'doe',
         ],
     ]);
-});
+})->with(['csv', 'ods']);
 
 it('can work with a file that has only headers', function () {
     $actualCount = SimpleExcelReader::create(getStubPath('only-header.csv'))
@@ -123,8 +123,8 @@ it('can read content when header is not on the first row', function (string $ext
     expect($reader->getRows()->toArray())->toEqual($expectedRows);
 })->with(['csv', 'xlsx'])->with([false, true])->with([false, true]);
 
-it('can ignore the headers', function () {
-    $rows = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
+it('can ignore the headers', function (string $extension) {
+    $rows = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"))
         ->noHeaderRow()
         ->getRows()
         ->toArray();
@@ -146,7 +146,7 @@ it('can ignore the headers', function () {
             2 => 'doe',
         ],
     ]);
-});
+})->with(['csv', 'ods']);
 
 it("doesn't return headers when headers are ignored", function () {
     $headers = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
@@ -320,8 +320,8 @@ it('can use an offset', function () {
     ]);
 });
 
-it('can take a limit', function () {
-    $rows = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
+it('can take a limit', function (string $extension) {
+    $rows = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"))
         ->take(1)
         ->getRows()
         ->toArray();
@@ -333,7 +333,7 @@ it('can take a limit', function () {
             'last_name' => 'doe',
         ],
     ]);
-});
+})->with(['csv', 'ods']);
 
 it('can call `getRows` twice', function () {
     $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'));
@@ -343,8 +343,8 @@ it('can call `getRows` twice', function () {
     expect([$firstRow, $firstRowAgain])->not->toBeNull();
 });
 
-it('can call `getRows` after `getHeaders`', function () {
-    $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'));
+it('can call `getRows` after `getHeaders`', function (string $extension) {
+    $reader = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"));
 
     $headers = $reader->getHeaders();
 
@@ -368,7 +368,7 @@ it('can call `getRows` after `getHeaders`', function () {
             'last_name' => 'doe',
         ],
     ]);
-});
+})->with(['csv', 'ods']);
 
 it('can call `first` on the collection twice', function () {
     $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'));
@@ -771,8 +771,8 @@ it('can preserve empty rows in a csv', function () {
     expect($reader->preserveEmptyRows()->getRows()->count())->toBe(3);
 });
 
-it('can count and take rows', function () {
-    $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'));
+it('can count and take rows', function (string $extension) {
+    $reader = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"));
 
     $lazyCollection = $reader->getRows();
 
@@ -784,7 +784,7 @@ it('can count and take rows', function () {
             'last_name' => 'doe',
         ],
     ]);
-});
+})->with(['csv', 'ods']);
 
 it('keeps csv options when setting another option', function () {
     $path = tempnam(sys_get_temp_dir(), 'simple-excel-');

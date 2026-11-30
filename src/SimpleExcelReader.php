@@ -9,6 +9,7 @@ use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Reader\CSV\Options as CSVOptions;
 use OpenSpout\Reader\CSV\Reader as CSVReader;
+use OpenSpout\Reader\ODS\Reader as ODSReader;
 use OpenSpout\Reader\ReaderInterface;
 use OpenSpout\Reader\RowIteratorInterface;
 use OpenSpout\Reader\SheetInterface;
@@ -298,6 +299,11 @@ class SimpleExcelReader
 
                 $this->rowIterator->next();
             }
+
+            if ($this->reader instanceof ODSReader) {
+                $this->rowIterator = $this->getSheet()->getRowIterator();
+            }
+
             $this->rowIterator->rewind();
 
             if ($this->processHeader) {
