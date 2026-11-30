@@ -123,6 +123,27 @@ it('can read content when header is not on the first row', function (string $ext
     expect($reader->getRows()->toArray())->toEqual($expectedRows);
 })->with(['csv', 'xlsx'])->with([false, true])->with([false, true]);
 
+it('can count and reread ODS rows with a header offset', function (bool $cacheHeaders) {
+    $reader = SimpleExcelReader::create(getStubPath('header-not-on-first-row.ods'))
+        ->headerOnRow(2);
+
+    if ($cacheHeaders) {
+        expect($reader->getHeaders())->toEqual(['firstname', 'lastname']);
+    }
+
+    $expectedRows = [
+        ['firstname' => 'Taylor', 'lastname' => 'Otwell'],
+        ['firstname' => 'Adam', 'lastname' => 'Wathan'],
+    ];
+
+    $rows = $reader->getRows();
+
+    expect($rows->count())->toBe(2);
+    expect($rows->toArray())->toEqual($expectedRows);
+    expect($rows->toArray())->toEqual($expectedRows);
+    expect($reader->getRows()->toArray())->toEqual($expectedRows);
+})->with([false, true]);
+
 it('can ignore the headers', function (string $extension) {
     $rows = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"))
         ->noHeaderRow()
