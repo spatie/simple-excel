@@ -356,6 +356,22 @@ it('can take a limit', function (string $extension) {
     ]);
 })->with(['csv', 'ods']);
 
+it('applies the offset and the limit every time the rows are iterated', function (string $extension) {
+    $rows = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"))
+        ->skip(1)
+        ->take(1)
+        ->getRows();
+
+    expect($rows->count())->toBe(1)
+        ->and($rows->toArray())->toEqual([
+            [
+                'email' => 'mary-jane@example.com',
+                'first_name' => 'mary jane',
+                'last_name' => 'doe',
+            ],
+        ]);
+})->with(['csv', 'ods']);
+
 it('can call `getRows` twice', function () {
     $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'));
     $firstRow = $reader->getRows()->first();
