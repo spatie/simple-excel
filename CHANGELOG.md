@@ -2,6 +2,14 @@
 
 All notable changes to `simple-excel` will be documented in this file
 
+## 3.11.3 - 2026-12-15
+
+### Fixed
+
+- Report the requested sheet index when a sheet does not exist, instead of the last sheet index in the file. Thanks to @pawell67 in https://github.com/spatie/simple-excel/pull/202.
+
+**Full changelog:** https://github.com/spatie/simple-excel/compare/3.11.2...3.11.3
+
 ## 3.11.2 - 2026-11-30
 
 ### Fixed
