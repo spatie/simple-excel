@@ -711,7 +711,7 @@ it('will not open non-existing sheets', function () {
     SimpleExcelReader::create(getStubPath('multiple_sheets.xlsx'))
         ->fromSheet(3)
         ->getHeaders();
-})->throws(InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class, 'Sheet Index 3 does not exist');
 
 it('can select the sheet of an excel file by name', function () {
     $reader = SimpleExcelReader::create(getStubPath('multiple_sheets.xlsx'));

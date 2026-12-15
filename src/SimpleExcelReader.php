@@ -494,7 +494,7 @@ class SimpleExcelReader
             }
         }
         if ($this->sheetNumber !== $key) {
-            throw new InvalidArgumentException("Sheet Index {$key} does not exist in {$this->path}.");
+            throw new InvalidArgumentException("Sheet Index {$this->sheetNumber} does not exist in {$this->path}.");
         }
 
         return $sheet;
