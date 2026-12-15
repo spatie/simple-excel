@@ -289,10 +289,13 @@ class SimpleExcelReader
         }
 
         return LazyCollection::make(function () {
-            while ($this->rowIterator->valid() && $this->skip && $this->skip--) {
+            $skip = $this->skip;
+            $limit = $this->limit;
+
+            while ($this->rowIterator->valid() && $skip && $skip--) {
                 $this->rowIterator->next();
             }
-            while ($this->rowIterator->valid() && (! $this->useLimit || $this->limit--)) {
+            while ($this->rowIterator->valid() && (! $this->useLimit || $limit--)) {
                 $row = $this->rowIterator->current();
 
                 yield $this->getValueFromRow($row);
