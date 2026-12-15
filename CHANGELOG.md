@@ -2,6 +2,14 @@
 
 All notable changes to `simple-excel` will be documented in this file
 
+## 3.11.4 - 2026-12-15
+
+### Fixed
+
+- Apply `skip()` and `take()` on every complete iteration of the rows, so counting before reading keeps the same offset and limit. Thanks to @mokshupadhyay in https://github.com/spatie/simple-excel/pull/201.
+
+**Full changelog:** https://github.com/spatie/simple-excel/compare/3.11.3...3.11.4
+
 ## 3.11.3 - 2026-12-15
 
 ### Fixed
