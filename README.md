@@ -410,7 +410,7 @@ use Spatie\SimpleExcel\SimpleExcelWriter;
 $writer = SimpleExcelWriter::create($pathToCsv)
     ->addHeader(['first_name', 'last_name'])
     ->addRow(['John', 'Doe'])
-    ->addRow(['Jane', 'Doe'])
+    ->addRow(['Jane', 'Doe']);
 ```
 
 #### Writing an Excel file
@@ -585,7 +585,7 @@ SimpleExcelWriter::create(
         // set columns 9 through 12 to width 10
         $options->setColumnWidthForRange(10, 9, 12);
     }
-)
+);
 ```
 
 #### Creating an additional sheets
@@ -613,12 +613,10 @@ Posts::all()->each(function (Post $post) use ($writer) {
 
 #### Using an alternative delimiter
 
-By default the `SimpleExcelReader` will assume that the delimiter is a `,`.
-
-This is how you can use an alternative delimiter:
+By default, `SimpleExcelWriter` uses a comma as the CSV delimiter. Pass the `delimiter` argument to `create()` to use a different character:
 
 ```php
-SimpleExcelWriter::create($pathToCsv)->useDelimiter(';');
+$writer = SimpleExcelWriter::create($pathToCsv, delimiter: ';');
 ```
 
 #### Getting the number of rows written
