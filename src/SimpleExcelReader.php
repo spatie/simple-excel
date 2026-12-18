@@ -328,7 +328,7 @@ class SimpleExcelReader
         }
 
         if ($this->headers) {
-            return $this->headers;
+            return $this->customHeaders ?: $this->headers;
         }
 
         $sheet = $this->getSheet();

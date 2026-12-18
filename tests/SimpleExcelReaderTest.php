@@ -382,6 +382,22 @@ it('can call `getRows` twice', function () {
     expect([$firstRow, $firstRowAgain])->not->toBeNull();
 });
 
+it('keeps returning the custom headers once the header row has been read', function () {
+    $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
+        ->useHeaders(['email_address', 'given_name', 'surname']);
+
+    expect($reader->getOriginalHeaders())->toEqual(['email', 'first_name', 'last_name']);
+    expect($reader->getHeaders())->toEqual(['email_address', 'given_name', 'surname']);
+    expect($reader->getHeaders())->toEqual(['email_address', 'given_name', 'surname']);
+
+    $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
+        ->useHeaders(['email_address', 'given_name', 'surname']);
+
+    $reader->getRows()->toArray();
+
+    expect($reader->getHeaders())->toEqual(['email_address', 'given_name', 'surname']);
+});
+
 it('can call `getRows` after `getHeaders`', function (string $extension) {
     $reader = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"));
 
