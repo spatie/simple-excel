@@ -2,6 +2,15 @@
 
 All notable changes to `simple-excel` will be documented in this file
 
+## 3.11.5 - 2026-12-18
+
+### Fixed
+
+- Keep returning custom headers from `getHeaders()` after the original header row has been cached, including after `getOriginalHeaders()` or `getRows()`. Thanks to @codemaster844 in https://github.com/spatie/simple-excel/pull/203.
+- Header behavior without custom headers and `getOriginalHeaders()` remain unchanged.
+
+**Full changelog:** https://github.com/spatie/simple-excel/compare/3.11.4...3.11.5
+
 ## 3.11.4 - 2026-12-15
 
 ### Fixed
