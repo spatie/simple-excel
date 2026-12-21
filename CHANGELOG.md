@@ -2,6 +2,15 @@
 
 All notable changes to `simple-excel` will be documented in this file
 
+## 3.11.7 - 2026-12-21
+
+### Fixed
+
+- Refresh cached column headers when `headerOnRow()` changes after previewing a file, so subsequent CSV, XLSX, and ODS reads use the selected header row. Thanks to @trailwww-cell in https://github.com/spatie/simple-excel/pull/206.
+- Cover repeated reads, count-then-read usage, and switching header rows back and forth in the regression tests.
+
+**Full changelog:** https://github.com/spatie/simple-excel/compare/3.11.6...3.11.7
+
 ## 3.11.6 - 2026-12-21
 
 ### Fixed
