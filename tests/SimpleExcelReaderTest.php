@@ -98,11 +98,25 @@ it('refreshes cached headers when changing the header row after previewing a fil
     $reader = SimpleExcelReader::create(getStubPath("header-not-on-first-row.{$extension}"));
     $preview = $reader->getHeaders();
 
-    $reader->headerOnRow(2);
+    $expectedRows = [
+        ['firstname' => 'Taylor', 'lastname' => 'Otwell'],
+        ['firstname' => 'Adam', 'lastname' => 'Wathan'],
+    ];
 
-    expect($reader->getOriginalHeaders())->toBe(['firstname', 'lastname']);
-    expect($reader->getRows()->first())->toBe(['firstname' => 'Taylor', 'lastname' => 'Otwell']);
-    expect($reader->headerOnRow(0)->getHeaders())->toBe($preview);
+    for ($pass = 0; $pass < 2; $pass++) {
+        $reader->headerOnRow(2);
+
+        expect($reader->getOriginalHeaders())->toBe(['firstname', 'lastname']);
+
+        $rows = $reader->getRows();
+
+        expect($rows->first())->toBe($expectedRows[0]);
+        expect($rows->count())->toBe(2);
+        expect($rows->all())->toBe($expectedRows);
+        expect($rows->all())->toBe($expectedRows);
+        expect($reader->headerOnRow(2)->getRows()->all())->toBe($expectedRows);
+        expect($reader->headerOnRow(0)->getHeaders())->toBe($preview);
+    }
 })->with(['csv', 'xlsx', 'ods']);
 
 it('can read content when header is not on the first row', function (string $extension, bool $cacheHeaders, bool $preserveEmptyRows) {
