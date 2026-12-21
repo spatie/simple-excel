@@ -9,9 +9,7 @@ use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Reader\CSV\Options as CSVOptions;
 use OpenSpout\Reader\CSV\Reader as CSVReader;
-use OpenSpout\Reader\ODS\Reader as ODSReader;
 use OpenSpout\Reader\ReaderInterface;
-use OpenSpout\Reader\RowIteratorInterface;
 use OpenSpout\Reader\SheetInterface;
 use OpenSpout\Reader\XLSX\Options as XLSXOptions;
 use OpenSpout\Reader\XLSX\Reader as XLSXReader;
@@ -20,7 +18,6 @@ use ReflectionClass;
 class SimpleExcelReader
 {
     protected ReaderInterface $reader;
-    protected RowIteratorInterface $rowIterator;
     protected int $sheetNumber = 1;
     protected string $sheetName = "";
     protected bool $searchSheetByName = false;
@@ -61,6 +58,8 @@ class SimpleExcelReader
 
     protected function setReader(): void
     {
+        $this->close();
+
         $options = match (true) {
             $this->reader instanceof CSVReader => $this->csvOptions,
             $this->reader instanceof XLSXReader => $this->xlsxOptions,
@@ -276,43 +275,28 @@ class SimpleExcelReader
             $this->getHeaders();
         }
 
-        $sheet = $this->getSheet();
-
-        $this->rowIterator = $sheet->getRowIterator();
-
-        $this->rowIterator->rewind();
-
-        if ($this->processHeader) {
-            for ($row = 0; $row <= $this->headerOnRow; $row++) {
-                $this->rowIterator->next();
-            }
-        }
-
         return LazyCollection::make(function () {
-            $skip = $this->skip;
-            $limit = $this->limit;
-
-            while ($this->rowIterator->valid() && $skip && $skip--) {
-                $this->rowIterator->next();
-            }
-            while ($this->rowIterator->valid() && (! $this->useLimit || $limit--)) {
-                $row = $this->rowIterator->current();
-
-                yield $this->getValueFromRow($row);
-
-                $this->rowIterator->next();
-            }
-
-            if ($this->reader instanceof ODSReader) {
-                $this->rowIterator = $this->getSheet()->getRowIterator();
-            }
-
-            $this->rowIterator->rewind();
+            $rowIterator = $this->getSheet()->getRowIterator();
+            $rowIterator->rewind();
 
             if ($this->processHeader) {
                 for ($row = 0; $row <= $this->headerOnRow; $row++) {
-                    $this->rowIterator->next();
+                    $rowIterator->next();
                 }
+            }
+
+            $skip = $this->skip;
+            $limit = $this->limit;
+
+            while ($rowIterator->valid() && $skip && $skip--) {
+                $rowIterator->next();
+            }
+            while ($rowIterator->valid() && (! $this->useLimit || $limit--)) {
+                $row = $rowIterator->current();
+
+                yield $this->getValueFromRow($row);
+
+                $rowIterator->next();
             }
         });
     }
@@ -333,18 +317,18 @@ class SimpleExcelReader
 
         $sheet = $this->getSheet();
 
-        $this->rowIterator = $sheet->getRowIterator();
+        $rowIterator = $sheet->getRowIterator();
 
-        $this->rowIterator->rewind();
+        $rowIterator->rewind();
 
-        $headerRow = $this->rowIterator->current();
+        $headerRow = $rowIterator->current();
 
         if ($this->headerOnRow > 0) {
             $skip = $this->headerOnRow;
             while ($skip--) {
-                $this->rowIterator->next();
+                $rowIterator->next();
             }
-            $headerRow = $this->rowIterator->current();
+            $headerRow = $rowIterator->current();
         }
 
         if (is_null($headerRow)) {
