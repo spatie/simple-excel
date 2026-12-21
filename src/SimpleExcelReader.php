@@ -89,6 +89,10 @@ class SimpleExcelReader
 
     public function headerOnRow(int $headerRow): self
     {
+        if ($this->headerOnRow !== $headerRow) {
+            $this->headers = null;
+        }
+
         $this->headerOnRow = $headerRow;
 
         return $this;
