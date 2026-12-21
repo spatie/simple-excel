@@ -344,6 +344,8 @@ $rows = SimpleExcelReader::create($pathToCsv)
     ->getRows();
 ```
 
+Each pass reads the sheet again and applies the same offset and limit. You can preview the first row with `$rows->first()` and then loop over `$rows` without losing any rows.
+
 #### Reading cells that contain formulas
 
 Normally, cells containing formulas are parsed and their computed value will be returned. If you want to keep the actual formula as a string, you can use the `keepFormulas` method.

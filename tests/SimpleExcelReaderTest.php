@@ -326,6 +326,15 @@ it(
     }
 );
 
+it('reapplies the offset after reading only the first matching row', function (string $extension) {
+    $rows = SimpleExcelReader::create(getStubPath("header-and-rows.{$extension}"))
+        ->skip(1)
+        ->getRows();
+
+    expect($rows->first()['email'])->toBe('mary-jane@example.com');
+    expect($rows->pluck('email')->all())->toBe(['mary-jane@example.com']);
+})->with(['csv', 'ods']);
+
 it('can use an offset', function () {
     $rows = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
         ->skip(1)

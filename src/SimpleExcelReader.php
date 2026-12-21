@@ -9,7 +9,6 @@ use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Reader\CSV\Options as CSVOptions;
 use OpenSpout\Reader\CSV\Reader as CSVReader;
-use OpenSpout\Reader\ODS\Reader as ODSReader;
 use OpenSpout\Reader\ReaderInterface;
 use OpenSpout\Reader\RowIteratorInterface;
 use OpenSpout\Reader\SheetInterface;
@@ -276,43 +275,28 @@ class SimpleExcelReader
             $this->getHeaders();
         }
 
-        $sheet = $this->getSheet();
-
-        $this->rowIterator = $sheet->getRowIterator();
-
-        $this->rowIterator->rewind();
-
-        if ($this->processHeader) {
-            for ($row = 0; $row <= $this->headerOnRow; $row++) {
-                $this->rowIterator->next();
-            }
-        }
-
         return LazyCollection::make(function () {
-            $skip = $this->skip;
-            $limit = $this->limit;
-
-            while ($this->rowIterator->valid() && $skip && $skip--) {
-                $this->rowIterator->next();
-            }
-            while ($this->rowIterator->valid() && (! $this->useLimit || $limit--)) {
-                $row = $this->rowIterator->current();
-
-                yield $this->getValueFromRow($row);
-
-                $this->rowIterator->next();
-            }
-
-            if ($this->reader instanceof ODSReader) {
-                $this->rowIterator = $this->getSheet()->getRowIterator();
-            }
-
-            $this->rowIterator->rewind();
+            $rowIterator = $this->getSheet()->getRowIterator();
+            $rowIterator->rewind();
 
             if ($this->processHeader) {
                 for ($row = 0; $row <= $this->headerOnRow; $row++) {
-                    $this->rowIterator->next();
+                    $rowIterator->next();
                 }
+            }
+
+            $skip = $this->skip;
+            $limit = $this->limit;
+
+            while ($rowIterator->valid() && $skip && $skip--) {
+                $rowIterator->next();
+            }
+            while ($rowIterator->valid() && (! $this->useLimit || $limit--)) {
+                $row = $rowIterator->current();
+
+                yield $this->getValueFromRow($row);
+
+                $rowIterator->next();
             }
         });
     }
