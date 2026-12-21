@@ -2,6 +2,17 @@
 
 All notable changes to `simple-excel` will be documented in this file
 
+## 3.11.6 - 2026-12-21
+
+### Fixed
+
+- Restart CSV, XLSX, and ODS lazy row iteration after a partial read, preserving header offsets, `skip()`, and `take()`. Thanks to @trailwww-cell in https://github.com/spatie/simple-excel/pull/205.
+- Close the previous reader before restarting and release the header iterator, preventing orphaned XLSX shared-string caches and CSV handles left open after `close()`.
+
+Custom headers and `getOriginalHeaders()` retain the behavior released in 3.11.5.
+
+**Full changelog:** https://github.com/spatie/simple-excel/compare/3.11.5...3.11.6
+
 ## 3.11.5 - 2026-12-18
 
 ### Fixed
