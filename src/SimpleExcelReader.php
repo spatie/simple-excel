@@ -10,7 +10,6 @@ use OpenSpout\Common\Entity\Row;
 use OpenSpout\Reader\CSV\Options as CSVOptions;
 use OpenSpout\Reader\CSV\Reader as CSVReader;
 use OpenSpout\Reader\ReaderInterface;
-use OpenSpout\Reader\RowIteratorInterface;
 use OpenSpout\Reader\SheetInterface;
 use OpenSpout\Reader\XLSX\Options as XLSXOptions;
 use OpenSpout\Reader\XLSX\Reader as XLSXReader;
@@ -19,7 +18,6 @@ use ReflectionClass;
 class SimpleExcelReader
 {
     protected ReaderInterface $reader;
-    protected RowIteratorInterface $rowIterator;
     protected int $sheetNumber = 1;
     protected string $sheetName = "";
     protected bool $searchSheetByName = false;
@@ -60,6 +58,8 @@ class SimpleExcelReader
 
     protected function setReader(): void
     {
+        $this->close();
+
         $options = match (true) {
             $this->reader instanceof CSVReader => $this->csvOptions,
             $this->reader instanceof XLSXReader => $this->xlsxOptions,
@@ -317,18 +317,18 @@ class SimpleExcelReader
 
         $sheet = $this->getSheet();
 
-        $this->rowIterator = $sheet->getRowIterator();
+        $rowIterator = $sheet->getRowIterator();
 
-        $this->rowIterator->rewind();
+        $rowIterator->rewind();
 
-        $headerRow = $this->rowIterator->current();
+        $headerRow = $rowIterator->current();
 
         if ($this->headerOnRow > 0) {
             $skip = $this->headerOnRow;
             while ($skip--) {
-                $this->rowIterator->next();
+                $rowIterator->next();
             }
-            $headerRow = $this->rowIterator->current();
+            $headerRow = $rowIterator->current();
         }
 
         if (is_null($headerRow)) {

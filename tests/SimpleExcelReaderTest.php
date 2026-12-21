@@ -2,6 +2,7 @@
 
 use OpenSpout\Reader\CSV\Reader;
 use Spatie\SimpleExcel\SimpleExcelReader;
+use Spatie\TemporaryDirectory\TemporaryDirectory;
 
 it('can work with an empty field', function () {
     $actualCount = SimpleExcelReader::create(getStubPath('empty.csv'))
@@ -334,6 +335,66 @@ it('reapplies the offset after reading only the first matching row', function (s
     expect($rows->first()['email'])->toBe('mary-jane@example.com');
     expect($rows->pluck('email')->all())->toBe(['mary-jane@example.com']);
 })->with(['csv', 'ods']);
+
+it('closes all csv handles after rereading rows', function () {
+    $path = realpath(getStubPath('header-and-rows.csv'));
+    $reader = SimpleExcelReader::create($path);
+    $rows = $reader->getRows();
+    $openHandles = fn () => array_filter(
+        get_resources('stream'),
+        fn ($stream) => stream_get_meta_data($stream)['uri'] === $path,
+    );
+
+    expect($rows->first()['email'])->toBe('john@example.com');
+    expect($rows->pluck('email')->all())->toBe(['john@example.com', 'mary-jane@example.com']);
+    expect($openHandles())->toHaveCount(1);
+
+    $reader->close();
+
+    expect($openHandles())->toHaveCount(0);
+});
+
+it('cleans up file-backed shared strings when restarting an xlsx read', function () {
+    $temporaryDirectory = (new TemporaryDirectory(__DIR__ . '/temp'))->create();
+    $path = $temporaryDirectory->path('shared-strings.xlsx');
+    copy(getStubPath('header-not-on-first-row.xlsx'), $path);
+
+    $zip = new ZipArchive();
+    $zip->open($path);
+    $sharedStrings = preg_replace('/\s(?:uniqueCount|count)="[^"]*"/', '', $zip->getFromName('xl/sharedStrings.xml'));
+    $zip->addFromString('xl/sharedStrings.xml', $sharedStrings);
+    $zip->close();
+
+    $existingCaches = glob(sys_get_temp_dir() . '/sharedstrings*', GLOB_ONLYDIR);
+    $leftoverCaches = fn () => array_diff(glob(sys_get_temp_dir() . '/sharedstrings*', GLOB_ONLYDIR), $existingCaches);
+    $reader = SimpleExcelReader::create($path)->headerOnRow(2);
+
+    try {
+        $rows = $reader->getRows();
+
+        expect($leftoverCaches())->toHaveCount(1);
+
+        for ($pass = 0; $pass < 3; $pass++) {
+            expect($rows->first())->toBe(['firstname' => 'Taylor', 'lastname' => 'Otwell']);
+            expect($rows->all())->toBe([
+                ['firstname' => 'Taylor', 'lastname' => 'Otwell'],
+                ['firstname' => 'Adam', 'lastname' => 'Wathan'],
+            ]);
+            expect($leftoverCaches())->toHaveCount(1);
+        }
+
+        $reader->close();
+
+        expect($leftoverCaches())->toHaveCount(0);
+    } finally {
+        $reader->close();
+        $temporaryDirectory->delete();
+
+        foreach ($leftoverCaches() as $cache) {
+            (new TemporaryDirectory($cache))->delete();
+        }
+    }
+});
 
 it('can use an offset', function () {
     $rows = SimpleExcelReader::create(getStubPath('header-and-rows.csv'))
