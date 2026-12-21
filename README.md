@@ -571,15 +571,13 @@ For more information on styles head over to [the Spout docs](https://github.com/
 
 #### Setting column widths and row heights
 
-By accessing the underlying OpenSpout Writer you can set default column widths and row heights and change the width of specific columns.
+Use the underlying OpenSpout writer to change the width of specific columns:
 
 ```php
 SimpleExcelWriter::create(
     file: 'document.xlsx',
     configureWriter: function ($writer) {
         $options = $writer->getOptions();
-        $options->DEFAULT_COLUMN_WIDTH=25; // set default width
-        $options->DEFAULT_ROW_HEIGHT=15; // set default height
         // set columns 1, 3 and 8 to width 40
         $options->setColumnWidth(40, 1, 3, 8);
         // set columns 9 through 12 to width 10
@@ -587,6 +585,8 @@ SimpleExcelWriter::create(
     }
 );
 ```
+
+With OpenSpout 4, the callback can also set `$options->DEFAULT_COLUMN_WIDTH = 25;` and `$options->DEFAULT_ROW_HEIGHT = 15;`. These properties are readonly in OpenSpout 5.
 
 #### Creating an additional sheets
 
