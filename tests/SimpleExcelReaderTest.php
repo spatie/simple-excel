@@ -94,6 +94,17 @@ it('can read headers when header is not on the first row', function () {
     ]);
 });
 
+it('refreshes cached headers when changing the header row after previewing a file', function (string $extension) {
+    $reader = SimpleExcelReader::create(getStubPath("header-not-on-first-row.{$extension}"));
+    $preview = $reader->getHeaders();
+
+    $reader->headerOnRow(2);
+
+    expect($reader->getOriginalHeaders())->toBe(['firstname', 'lastname']);
+    expect($reader->getRows()->first())->toBe(['firstname' => 'Taylor', 'lastname' => 'Otwell']);
+    expect($reader->headerOnRow(0)->getHeaders())->toBe($preview);
+})->with(['csv', 'xlsx', 'ods']);
+
 it('can read content when header is not on the first row', function (string $extension, bool $cacheHeaders, bool $preserveEmptyRows) {
     $reader = SimpleExcelReader::create(getStubPath("header-not-on-first-row.{$extension}"))
         ->headerOnRow($preserveEmptyRows ? 9 : 2);
