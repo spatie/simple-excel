@@ -9,6 +9,8 @@ use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Reader\CSV\Options as CSVOptions;
 use OpenSpout\Reader\CSV\Reader as CSVReader;
+use OpenSpout\Reader\ODS\Options as ODSOptions;
+use OpenSpout\Reader\ODS\Reader as ODSReader;
 use OpenSpout\Reader\ReaderInterface;
 use OpenSpout\Reader\SheetInterface;
 use OpenSpout\Reader\XLSX\Options as XLSXOptions;
@@ -38,6 +40,7 @@ class SimpleExcelReader
     protected bool $useLimit = false;
     protected CSVOptions $csvOptions;
     protected XLSXOptions $xlsxOptions;
+    protected ODSOptions $odsOptions;
 
     public static function create(string $file, string $type = ''): static
     {
@@ -48,6 +51,7 @@ class SimpleExcelReader
     {
         $this->csvOptions = new CSVOptions();
         $this->xlsxOptions = new XLSXOptions();
+        $this->odsOptions = new ODSOptions();
 
         $this->reader = $this->type ?
             ReaderFactory::createFromType($this->type) :
@@ -63,6 +67,7 @@ class SimpleExcelReader
         $options = match (true) {
             $this->reader instanceof CSVReader => $this->csvOptions,
             $this->reader instanceof XLSXReader => $this->xlsxOptions,
+            $this->reader instanceof ODSReader => $this->odsOptions,
             default => null,
         };
 
@@ -71,7 +76,7 @@ class SimpleExcelReader
             ReaderFactory::createFromType($this->type, $options);
     }
 
-    protected function withOption(CSVOptions|XLSXOptions $options, string $name, mixed $value): CSVOptions|XLSXOptions
+    protected function withOption(CSVOptions|XLSXOptions|ODSOptions $options, string $name, mixed $value): CSVOptions|XLSXOptions|ODSOptions
     {
         if ((new ReflectionClass($options))->isReadOnly()) {
             return new ($options::class)(...array_replace(get_object_vars($options), [$name => $value]));
@@ -143,6 +148,10 @@ class SimpleExcelReader
     {
         if ($this->reader instanceof XLSXReader) {
             $this->xlsxOptions = $this->withOption($this->xlsxOptions, 'SHOULD_FORMAT_DATES', true);
+        }
+
+        if ($this->reader instanceof ODSReader) {
+            $this->odsOptions = $this->withOption($this->odsOptions, 'SHOULD_FORMAT_DATES', true);
         }
 
         return $this;
