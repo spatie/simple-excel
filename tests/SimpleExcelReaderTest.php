@@ -889,8 +889,8 @@ it('can use a custom encoding', function () {
     ]);
 });
 
-it('can preserve date formatting', function () {
-    $reader = SimpleExcelReader::create(getStubPath('formatted_dates.xlsx'));
+it('can preserve date formatting', function (string $extension) {
+    $reader = SimpleExcelReader::create(getStubPath("formatted_dates.{$extension}"));
 
     $defaultDates = $reader->getRows()->pluck('created_at')->Toarray();
 
@@ -905,7 +905,7 @@ it('can preserve date formatting', function () {
 
     expect($formattedDates[0])->toEqual('9/20/2024');
     expect($formattedDates[1])->toEqual('9/19/2024');
-});
+})->with(['xlsx', 'ods']);
 
 it('can preserve empty rows in an xlsx', function () {
     $reader = SimpleExcelReader::create(getStubPath('empty_rows.xlsx'));
