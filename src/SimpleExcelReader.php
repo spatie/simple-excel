@@ -101,6 +101,7 @@ class SimpleExcelReader
     public function noHeaderRow(): self
     {
         $this->processHeader = false;
+        $this->headers = null;
 
         return $this;
     }
@@ -116,6 +117,7 @@ class SimpleExcelReader
     {
         if ($this->reader instanceof CSVReader) {
             $this->csvOptions = $this->withOption($this->csvOptions, 'FIELD_DELIMITER', $delimiter);
+            $this->headers = null;
         }
 
         return $this;
@@ -125,6 +127,7 @@ class SimpleExcelReader
     {
         if ($this->reader instanceof CSVReader) {
             $this->csvOptions = $this->withOption($this->csvOptions, 'FIELD_ENCLOSURE', $fieldEnclosure);
+            $this->headers = null;
         }
 
         return $this;
@@ -134,6 +137,7 @@ class SimpleExcelReader
     {
         if ($this->reader instanceof CSVReader) {
             $this->csvOptions = $this->withOption($this->csvOptions, 'ENCODING', $encoding);
+            $this->headers = null;
         }
 
         return $this;
@@ -152,10 +156,12 @@ class SimpleExcelReader
     {
         if ($this->reader instanceof CSVReader) {
             $this->csvOptions = $this->withOption($this->csvOptions, 'SHOULD_PRESERVE_EMPTY_ROWS', true);
+            $this->headers = null;
         }
 
         if ($this->reader instanceof XLSXReader) {
             $this->xlsxOptions = $this->withOption($this->xlsxOptions, 'SHOULD_PRESERVE_EMPTY_ROWS', true);
+            $this->headers = null;
         }
 
         return $this;
@@ -165,6 +171,7 @@ class SimpleExcelReader
     {
         $this->trimHeader = true;
         $this->trimHeaderCharacters = $characters;
+        $this->headers = null;
 
         return $this;
     }
@@ -172,6 +179,7 @@ class SimpleExcelReader
     public function formatHeadersUsing(callable $callback): self
     {
         $this->formatHeadersUsing = $callback;
+        $this->headers = null;
 
         return $this;
     }
@@ -179,6 +187,7 @@ class SimpleExcelReader
     public function headersToSnakeCase(): self
     {
         $this->headersToSnakeCase = true;
+        $this->headers = null;
 
         return $this;
     }

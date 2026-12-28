@@ -953,3 +953,74 @@ it('keeps csv options when setting another option', function () {
         unlink($path);
     }
 });
+
+it('clears cached headers when disabling the header row after previewing', function () {
+    $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'));
+    $reader->getHeaders();
+
+    $reader->noHeaderRow();
+
+    expect($reader->getHeaders())->toBeNull();
+    expect($reader->getOriginalHeaders())->toBeNull();
+    expect($reader->getRows()->toArray())->toBe([
+        ['email', 'first_name', 'last_name'],
+        ['john@example.com', 'john', 'doe'],
+        ['mary-jane@example.com', 'mary jane', 'doe'],
+    ]);
+
+    $reader->useHeaders(['email_address', 'given_name', 'surname']);
+
+    expect($reader->getHeaders())->toBe(['email_address', 'given_name', 'surname']);
+    expect($reader->getOriginalHeaders())->toBeNull();
+    expect($reader->getRows()->first())->toBe([
+        'email_address' => 'email',
+        'given_name' => 'first_name',
+        'surname' => 'last_name',
+    ]);
+});
+
+it('refreshes cached headers when changing header or csv options after previewing', function () {
+    $reader = SimpleExcelReader::create(getStubPath('alternative-delimiter.csv'));
+    expect($reader->getHeaders())->toBe(['email;first_name']);
+    expect($reader->useDelimiter(';')->getHeaders())->toBe(['email', 'first_name']);
+    expect($reader->getRows()->toArray())->toBe([
+        ['email' => 'john@example.com', 'first_name' => 'john'],
+    ]);
+
+    $path = tempnam(sys_get_temp_dir(), 'simple-excel-');
+    file_put_contents($path, "'email','first_name'\n'john@example.com','john'\n");
+
+    try {
+        $reader = SimpleExcelReader::create($path, 'csv');
+        expect($reader->getHeaders())->toBe(["'email'", "'first_name'"]);
+        expect($reader->useFieldEnclosure("'")->getHeaders())->toBe(['email', 'first_name']);
+        expect($reader->getRows()->toArray())->toBe([
+            ['email' => 'john@example.com', 'first_name' => 'john'],
+        ]);
+    } finally {
+        unlink($path);
+    }
+
+    $reader = SimpleExcelReader::create(getStubPath('shift-jis-encoding.csv'));
+    $reader->getHeaders();
+    expect($reader->useEncoding('SHIFT_JIS')->getHeaders())->toBe(['お名前', 'お名前（フリガナ）']);
+    expect($reader->getRows()->toArray())->toBe([
+        ['お名前' => '太郎', 'お名前（フリガナ）' => 'タロウ'],
+    ]);
+
+    $reader = SimpleExcelReader::create(getStubPath('header-with-spaces.csv'));
+    $reader->getHeaders();
+    expect($reader->trimHeaderRow()->getHeaders())->toBe(['email', 'first_name', 'last_name']);
+
+    $reader = SimpleExcelReader::create(getStubPath('headers-not-snake-case.csv'));
+    $reader->getHeaders();
+    expect($reader->headersToSnakeCase()->getHeaders())->toBe(['email', 'first_name', 'last_name', 'job_title']);
+
+    $reader = SimpleExcelReader::create(getStubPath('header-and-rows.csv'));
+    $reader->getHeaders();
+    expect($reader->formatHeadersUsing(fn (string $header) => strtoupper($header))->getHeaders())->toBe(['EMAIL', 'FIRST_NAME', 'LAST_NAME']);
+
+    $reader = SimpleExcelReader::create(getStubPath('header-not-on-first-row.csv'))->headerOnRow(2);
+    expect($reader->getHeaders())->toBe(['firstname', 'lastname']);
+    expect($reader->preserveEmptyRows()->getHeaders())->toBe(['']);
+});
